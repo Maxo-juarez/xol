@@ -1,0 +1,276 @@
+.admin-dashboard{
+  display:flex;
+  min-height:100vh;
+  background:#0b0f14;
+  color:white;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+  width:280px;
+  background:#111827;
+  padding:30px 20px;
+  border-right:1px solid rgba(255,255,255,.08);
+}
+
+.sidebar h1{
+  font-size:28px;
+  margin-bottom:40px;
+  letter-spacing:2px;
+  color:white;
+}
+
+.sidebar ul{
+  list-style:none;
+  padding:0;
+}
+
+.sidebar li{
+  padding:14px 18px;
+  margin-bottom:10px;
+  border-radius:12px;
+  cursor:pointer;
+  transition:.3s;
+  font-size:16px;
+  color:white;
+}
+
+.sidebar li:hover{
+  background:#1f2937;
+  transform:translateX(5px);
+  color:#60a5fa;
+}
+
+/* CONTENIDO */
+
+.admin-content{
+  flex:1;
+  padding:40px;
+}
+
+.admin-content h1{
+  font-size:38px;
+  margin-bottom:10px;
+  color:white;
+}
+
+.admin-content p{
+  color:#9ca3af;
+}
+
+/* KPIS */
+
+.cards{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:25px;
+  margin-top:30px;
+  margin-bottom:35px;
+}
+
+.card{
+  background:#111827;
+  padding:25px;
+  border-radius:20px;
+  border:1px solid rgba(255,255,255,.05);
+  transition:.3s;
+}
+
+.card:hover{
+  transform:translateY(-6px);
+  box-shadow:0 15px 30px rgba(0,0,0,.35);
+}
+
+.card h3{
+  color:#9ca3af;
+  font-size:15px;
+  margin-bottom:15px;
+}
+
+.card p{
+  font-size:34px;
+  font-weight:700;
+  color:white;
+}
+
+/* PRODUCTOS TOP */
+
+.top-productos{
+  background:#111827;
+  padding:30px;
+  border-radius:20px;
+  border:1px solid rgba(255,255,255,.05);
+}
+
+.top-productos h2{
+  margin-bottom:20px;
+  color:white;
+}
+
+.top-productos ul{
+  list-style:none;
+  padding:0;
+}
+
+.top-productos li{
+  padding:12px;
+  margin-bottom:10px;
+  background:#1f2937;
+  border-radius:10px;
+}
+
+/* TABLA FUTURA */
+
+.admin-table{
+  width:100%;
+  margin-top:30px;
+  border-collapse:collapse;
+}
+
+.admin-table th{
+  background:#1f2937;
+  padding:15px;
+  text-align:left;
+}
+
+.admin-table td{
+  padding:15px;
+  border-bottom:1px solid rgba(255,255,255,.05);
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1000px){
+
+  .cards{
+    grid-template-columns:repeat(2,1fr);
+  }
+
+}
+
+@media(max-width:700px){
+
+  .admin-dashboard{
+    flex-direction:column;
+  }
+
+  .sidebar{
+    width:100%;
+  }
+
+  .cards{
+    grid-template-columns:1fr;
+  }
+
+}
+
+
+
+.admin-content{
+  flex:1;
+  padding:40px;
+  color:white;
+}
+
+.admin-content h2{
+  color:white;
+}
+
+.admin-content h3{
+  color:white;
+}
+
+.top-productos li{
+  color:white;
+}
+
+.admin-table button{
+  background:#ef4444;
+  color:white;
+  border:none;
+  padding:8px 12px;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+.admin-table button:hover{
+  opacity:.8;
+}
+
+
+.logout-btn{
+  width:100%;
+  margin-top:30px;
+  padding:14px;
+  border:none;
+  border-radius:12px;
+  background:#ef4444;
+  color:white;
+  font-weight:600;
+  cursor:pointer;
+  transition:.3s;
+}
+
+.logout-btn:hover{
+  background:#dc2626;
+  transform:translateY(-2px);
+}
+
+
+
+.select-rol{
+
+    padding:8px 14px;
+    border:none;
+    border-radius:25px;
+    color:white;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.3s;
+    outline:none;
+    min-width:160px;
+    text-align:center;
+
+    appearance:none;
+    -webkit-appearance:none;
+    -moz-appearance:none;
+}
+
+.select-rol:hover{
+
+    transform:scale(1.05);
+
+    box-shadow:0 0 15px rgba(255,255,255,.15);
+
+}
+
+/* ADMIN */
+
+.select-rol.admin{
+    background:#dc3545;
+    color:white;
+}
+
+/* EDITOR */
+
+.select-rol.editor{
+    background:#4b73ff;
+    color:white;
+}
+
+
+/* USUARIO */
+
+.select-rol.usuario{
+    background:#198754;
+    color:white;
+}
+
+.select-rol option{
+
+    background:#1a1a1a;
+
+    color:white;
+
+}

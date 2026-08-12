@@ -1,0 +1,150 @@
+.info-page {
+  min-height: 100vh;
+  background: #0b1020;
+  color: white;
+  padding: 70px 60px;
+}
+
+.info-page h1 {
+  font-size: 36px;
+  margin-bottom: 55px;
+}
+
+.info-section {
+  max-width: 1000px;
+}
+
+.info-section h2 {
+  font-size: 24px;
+  margin-bottom: 25px;
+}
+
+.info-section p {
+  font-size: 17px;
+  line-height: 1.8;
+  margin-bottom: 30px;
+  color: #f1f1f1;
+}
+
+.info-highlight {
+  border-left: 4px solid #4169e1;
+  padding: 20px 25px;
+  background: #151a29;
+  border-radius: 8px;
+  font-weight: 600;
+  margin-top: 40px;
+}
+
+
+/* ============================= */
+/*          CONTACTO             */
+/* ============================= */
+
+.contacto-intro {
+  margin-bottom: 40px;
+}
+
+.contacto-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 40px;
+  margin-top: 30px;
+}
+
+.contacto-card {
+  background: #111827;
+  border-radius: 12px;
+  padding: 30px;
+  border: 1px solid #1f2937;
+}
+
+.contacto-card h2 {
+  margin-top: 0;
+  margin-bottom: 25px;
+}
+
+.contacto-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.contacto-form div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.contacto-form label {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.contacto-form input,
+.contacto-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 15px;
+  border-radius: 8px;
+  border: 1px solid #374151;
+  background: #0b0f19;
+  color: white;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: 0.2s ease;
+}
+
+.contacto-form input:focus,
+.contacto-form textarea:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15);
+}
+
+.contacto-form textarea {
+  min-height: 150px;
+  resize: vertical;
+}
+
+.contacto-form button {
+  width: fit-content;
+  padding: 12px 25px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.contacto-form button:hover {
+  background: #1d4ed8;
+  transform: translateY(-1px);
+}
+
+.contacto-dato {
+  padding: 15px 0;
+  border-bottom: 1px solid #1f2937;
+}
+
+.contacto-dato:last-child {
+  border-bottom: none;
+}
+
+.contacto-dato strong {
+  display: block;
+  margin-bottom: 5px;
+}
+
+.contacto-horario {
+  margin-top: 25px;
+}
+
+/* Responsive */
+
+@media (max-width: 800px) {
+  .contacto-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,53 @@
+.theme-btn{
+
+    background:transparent;
+    border:none;
+    color:white;
+    cursor:pointer;
+    font-size:30px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transition:.3s;
+
+}
+
+.theme-btn:hover{
+
+    transform:scale(1.15);
+
+}
+
+body.dark-theme{
+
+    background:#0b1120;
+    color:white;
+
+}
+
+body.light-theme{
+
+    background:#f4f4f4;
+    color:#111;
+
+}
+
+body.light-theme .top-navbar{
+
+    background:white;
+    color:black;
+
+}
+
+body.light-theme .top-navbar *{
+
+    color:black;
+
+}
+
+body.light-theme .login-footer{
+
+    background:#ececec;
+    color:black;
+
+}
