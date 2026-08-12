@@ -237,6 +237,39 @@ app.get("/mensajes", (req, res) => {
 });
 
 
+
+app.get("/mensajes/usuario/:nombreUsuario", (req, res) => {
+
+  const { nombreUsuario } = req.params;
+
+  const sql = `
+    SELECT *
+    FROM mensajes
+    WHERE nombre_usuario = ?
+    ORDER BY fecha_envio DESC
+  `;
+
+  db.query(sql, [nombreUsuario], (err, result) => {
+
+    if (err) {
+
+      console.error(err);
+
+      return res.status(500).json({
+        mensaje: "Error al obtener mensajes del usuario"
+      });
+
+    }
+
+    res.json(result);
+
+  });
+
+});
+
+
+
+
 app.put("/mensajes/:id/responder", (req, res) => {
 
   const { id } = req.params;
