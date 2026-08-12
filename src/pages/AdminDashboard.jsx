@@ -82,7 +82,8 @@ const cerrarSesion = () => {
     try {
 
       await fetch(
-        `https://xol-api-tul9.onrender.com/usuarios/${id}`,
+        `https://xol-api-tul9.onrender.com
+/usuarios/${id}`,
         {
           method: "DELETE"
         }
@@ -103,7 +104,8 @@ const cerrarSesion = () => {
   try {
 
     const respuesta = await fetch(
-      `https://xol-api-tul9.onrender.com/usuarios/${id}/rol`,
+      `https://xol-api-tul9.onrender.com
+/usuarios/${id}/rol`,
       {
         method: "PUT",
         headers: {
