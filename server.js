@@ -2,6 +2,7 @@ import express from "express";
 import mysql from "mysql2";
 import cors from "cors";
 import bcrypt from "bcrypt";
+import process from "node:process";
 
 
 const app = express();
@@ -12,10 +13,11 @@ app.use(cors());
 app.use(express.json());
 
 const db = mysql.createConnection({
-  host: "localhost",
-  user: "root",
-  password: "",
-  database: "XolBD"
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  port: Number(process.env.DB_PORT || 3306)
 });
 
 db.connect((err) => {
@@ -270,43 +272,10 @@ app.put("/mensajes/:id/responder", (req, res) => {
 });
 
 
-app.get("/mensajes/usuario/:usuario", (req, res) => {
-
-  const { usuario } = req.params;
-
-  const sql = `
-    SELECT
-      id,
-      nombre_usuario,
-      mensaje,
-      respuesta,
-      estado,
-      fecha_envio
-    FROM mensajes
-    WHERE nombre_usuario = ?
-    ORDER BY fecha_envio DESC
-  `;
-
-  db.query(sql, [usuario], (err, resultados) => {
-
-    if (err) {
-      console.error("Error obteniendo mensajes del usuario:", err);
-
-      return res.status(500).json({
-        mensaje: "Error al cargar los mensajes"
-      });
-    }
-
-    res.json(resultados);
-
-  });
-
-});
 
 
-app.listen(3001, () => {
-  console.log("Servidor iniciado puerto 3001");
-});
+
+
 
 
 app.get("/usuarios", (req, res) => {
@@ -594,6 +563,12 @@ db.query(
     }
 );
 
+});
+
+const PORT = process.env.PORT || 3001;
+
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Servidor XOL iniciado en puerto ${PORT}`);
 });
 
 
