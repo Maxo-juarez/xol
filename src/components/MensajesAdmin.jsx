@@ -12,7 +12,7 @@ function MensajesAdmin() {
     try {
 
       const response = await fetch(
-        "http://localhost:3001/mensajes"
+        "https://xol-api-tul9.onrender.com/mensajes"
       );
 
       const data = await response.json();
@@ -47,7 +47,7 @@ function MensajesAdmin() {
     try {
 
       const response = await fetch(
-        `http://localhost:3001/mensajes/${id}/responder`,
+        `https://xol-api-tul9.onrender.com/mensajes/${id}/responder`,
         {
           method: "PUT",
 

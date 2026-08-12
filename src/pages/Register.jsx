@@ -26,7 +26,7 @@ function Register() {
     try {
 
       const respuesta = await fetch(
-        "http://localhost:3001/register",
+        "https://xol-api-tul9.onrender.com/register",
         {
           method: "POST",
           headers: {

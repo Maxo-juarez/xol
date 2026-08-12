@@ -91,7 +91,7 @@ const cargarMensajesUsuario = async () => {
     const nombreUsuario = usuario.usuario;
 
     const response = await fetch(
-      `http://localhost:3001/mensajes/usuario/${nombreUsuario}`
+      `https://xol-api-tul9.onrender.com/mensajes/usuario/${nombreUsuario}`
     );
 
     const data = await response.json();
@@ -150,7 +150,7 @@ useEffect(() => {
     }
 
     const respuestaServidor = await fetch(
-      "http://localhost:3001/mensajes",
+      "https://xol-api-tul9.onrender.com/mensajes",
       {
         method: "POST",
 

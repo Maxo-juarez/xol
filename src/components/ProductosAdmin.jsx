@@ -27,7 +27,7 @@ function ProductosAdmin() {
   try {
 
     const respuesta = await fetch(
-      "http://localhost:3001/productos",
+      "https://xol-api-tul9.onrender.com/productos",
       {
 
         method: "POST",
@@ -82,7 +82,7 @@ const cargarProductos = async () => {
   try {
 
     const respuesta = await fetch(
-      "http://localhost:3001/productos"
+      "https://xol-api-tul9.onrender.com/productos"
     );
 
     const data = await respuesta.json();
@@ -115,7 +115,7 @@ const eliminarProducto = async (id) => {
   try {
 
     const respuesta = await fetch(
-      `http://localhost:3001/productos/${id}`,
+      `https://xol-api-tul9.onrender.com/productos/${id}`,
       {
         method: "DELETE"
       }

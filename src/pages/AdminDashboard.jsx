@@ -37,7 +37,7 @@ const cerrarSesion = () => {
     try {
 
       const respuesta = await fetch(
-        "http://localhost:3001/usuarios"
+        "https://xol-api-tul9.onrender.com/usuarios"
       );
 
       const data = await respuesta.json();
@@ -56,7 +56,7 @@ const cerrarSesion = () => {
   try {
 
     const respuesta = await fetch(
-      "http://localhost:3001/mensajes"
+      "https://xol-api-tul9.onrender.com/mensajes"
     );
 
     const data = await respuesta.json();
@@ -82,7 +82,7 @@ const cerrarSesion = () => {
     try {
 
       await fetch(
-        `http://localhost:3001/usuarios/${id}`,
+        `https://xol-api-tul9.onrender.com/usuarios/${id}`,
         {
           method: "DELETE"
         }
@@ -103,7 +103,7 @@ const cerrarSesion = () => {
   try {
 
     const respuesta = await fetch(
-      `http://localhost:3001/usuarios/${id}/rol`,
+      `https://xol-api-tul9.onrender.com/usuarios/${id}/rol`,
       {
         method: "PUT",
         headers: {
@@ -136,7 +136,7 @@ const cerrarSesion = () => {
   try {
 
     const respuesta = await fetch(
-      "http://localhost:3001/productos"
+      "https://xol-api-tul9.onrender.com/productos"
     );
 
     const data = await respuesta.json();
