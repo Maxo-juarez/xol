@@ -8,7 +8,7 @@ import { useNavigate } from "react-router-dom";
 import "../styles/Dashboard.css";
 import "../styles/Admin.css";
 import { useState, useEffect } from "react";
-import logo from "../assets/xol-logo.png";
+import logo from "../assets/Xol-Logo.png";
 
 
 
@@ -91,7 +91,7 @@ const cargarMensajesUsuario = async () => {
     const nombreUsuario = usuario.usuario;
 
     const response = await fetch(
-      `https://xol-api-tul9.onrender.com/mensajes/usuario/${nombreUsuario}`
+      `http://localhost:3001/mensajes/usuario/${nombreUsuario}`
     );
 
     const data = await response.json();
@@ -150,7 +150,7 @@ useEffect(() => {
     }
 
     const respuestaServidor = await fetch(
-      "https://xol-api-tul9.onrender.com/mensajes",
+      "http://localhost:3001/mensajes",
       {
         method: "POST",
 
