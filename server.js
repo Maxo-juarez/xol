@@ -12,6 +12,18 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
+app.use((req, res, next) => {
+  console.log(`[PETICION] ${req.method} ${req.originalUrl}`);
+  next();
+});
+
+app.get("/prueba-render", (req, res) => {
+  res.json({
+    ok: true,
+    mensaje: "XOL API funcionando en Render"
+  });
+});
+
 const db = mysql.createConnection({
   host: process.env.DB_HOST,
   user: process.env.DB_USER,
