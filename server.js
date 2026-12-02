@@ -13,13 +13,18 @@ const app = express();
 
 let ultimaNotificacion = null;
 
-// Centraliza la creación de notificaciones para Android / Wear OS
+
+// ==========================================
+// CREAR NOTIFICACIÓN
+// ==========================================
+
 const crearNotificacion = ({
   titulo,
   mensaje,
   productoId = null,
   tipo = "general"
 }) => {
+
   ultimaNotificacion = {
     id: Date.now().toString(),
     titulo,
@@ -43,10 +48,15 @@ const crearNotificacion = ({
 // ==========================================
 
 app.use(cors());
+
 app.use(express.json());
 
 app.use((req, res, next) => {
-  console.log(`[PETICION] ${req.method} ${req.originalUrl}`);
+
+  console.log(
+    `[PETICION] ${req.method} ${req.originalUrl}`
+  );
+
   next();
 });
 
@@ -56,10 +66,12 @@ app.use((req, res, next) => {
 // ==========================================
 
 app.get("/prueba-render", (req, res) => {
+
   res.json({
     ok: true,
     mensaje: "XOL API funcionando"
   });
+
 });
 
 
@@ -68,56 +80,98 @@ app.get("/prueba-render", (req, res) => {
 // ==========================================
 
 const db = mysql.createConnection({
-  host: process.env.DB_HOST || "127.0.0.1",
-  user: process.env.DB_USER || "root",
-  password: process.env.DB_PASSWORD || "",
-  database: process.env.DB_NAME || "xolbd",
-  port: Number(process.env.DB_PORT || 3306)
+
+  host:
+    process.env.DB_HOST ||
+    "127.0.0.1",
+
+  user:
+    process.env.DB_USER ||
+    "root",
+
+  password:
+    process.env.DB_PASSWORD ||
+    "",
+
+  database:
+    process.env.DB_NAME ||
+    "xolbd",
+
+  port:
+    Number(
+      process.env.DB_PORT ||
+      3306
+    )
 });
+
 
 db.connect((err) => {
 
   if (err) {
+
     console.log("Error MySQL");
+
     console.log(err);
+
     return;
   }
 
-  console.log("MySQL Conectado");
+
+  console.log(
+    "MySQL Conectado"
+  );
+
 
   // ==========================================
   // PREPARAR TABLA DE CONFIRMACIONES
   // ==========================================
 
   const sqlConfirmaciones = `
+
     CREATE TABLE IF NOT EXISTS confirmaciones_notificacion (
+
       id INT AUTO_INCREMENT PRIMARY KEY,
+
       notificacion_id VARCHAR(50) NOT NULL,
+
       titulo VARCHAR(255) NOT NULL,
+
       estado VARCHAR(50) NOT NULL,
+
       dispositivo VARCHAR(100) NOT NULL,
+
       fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+
       UNIQUE (notificacion_id)
+
     )
+
   `;
 
-  db.query(sqlConfirmaciones, (error) => {
 
-    if (error) {
-      console.error(
-        "[ERROR TABLA CONFIRMACIONES]",
-        error
+  db.query(
+    sqlConfirmaciones,
+    (error) => {
+
+      if (error) {
+
+        console.error(
+          "[ERROR TABLA CONFIRMACIONES]",
+          error
+        );
+
+        return;
+      }
+
+
+      console.log(
+        "Tabla confirmaciones_notificacion lista"
       );
-      return;
+
     }
+  );
 
-    console.log(
-      "Tabla confirmaciones_notificacion lista"
-    );
-  });
 });
-
-
 
 
 // ==========================================
@@ -125,7 +179,11 @@ db.connect((err) => {
 // ==========================================
 
 app.get("/", (req, res) => {
-  res.send("Servidor XOL funcionando");
+
+  res.send(
+    "Servidor XOL funcionando"
+  );
+
 });
 
 
@@ -133,215 +191,368 @@ app.get("/", (req, res) => {
 // NOTIFICACIONES
 // ==========================================
 
-app.get("/notificaciones/ultima", (req, res) => {
+app.get(
+  "/notificaciones/ultima",
+  (req, res) => {
 
-  if (!ultimaNotificacion) {
+    // Evita respuestas almacenadas
+    // en caché.
+    res.set(
+      "Cache-Control",
+      "no-store"
+    );
 
-    return res.json({
-      hayNotificacion: false
+
+    if (!ultimaNotificacion) {
+
+      return res.json({
+        hayNotificacion: false
+      });
+
+    }
+
+
+    res.json({
+
+      hayNotificacion: true,
+
+      notificacion:
+        ultimaNotificacion
+
     });
-  }
 
-  res.json({
-    hayNotificacion: true,
-    notificacion: ultimaNotificacion
-  });
-});
+  }
+);
 
 
 // ==========================================
 // REGISTRO
 // ==========================================
 
-app.post("/register", async (req, res) => {
+app.post(
+  "/register",
+  async (req, res) => {
 
-  const {
-    nombre,
-    correo,
-    usuario,
-    password
-  } = req.body;
-
-  const passwordHash =
-    await bcrypt.hash(password, 10);
-
-  const sql = `
-    INSERT INTO usuarios
-    (nombre, correo, usuario, password, rol)
-    VALUES (?, ?, ?, ?, 'usuario')
-  `;
-
-  db.query(
-    sql,
-    [
+    const {
       nombre,
       correo,
       usuario,
-      passwordHash
-    ],
-    (err) => {
+      password
+    } = req.body;
 
-      if (err) {
 
-        console.log(err);
+    const passwordHash =
+      await bcrypt.hash(
+        password,
+        10
+      );
 
-        return res.status(500).json({
-          mensaje: "Error al registrar usuario"
+
+    const sql = `
+
+      INSERT INTO usuarios
+      (
+        nombre,
+        correo,
+        usuario,
+        password,
+        rol
+      )
+
+      VALUES
+      (?, ?, ?, ?, 'usuario')
+
+    `;
+
+
+    db.query(
+
+      sql,
+
+      [
+        nombre,
+        correo,
+        usuario,
+        passwordHash
+      ],
+
+      (err) => {
+
+        if (err) {
+
+          console.log(err);
+
+          return res
+            .status(500)
+            .json({
+
+              mensaje:
+                "Error al registrar usuario"
+
+            });
+
+        }
+
+
+        res.json({
+
+          mensaje:
+            "Usuario registrado correctamente"
+
         });
+
       }
 
-      res.json({
-        mensaje: "Usuario registrado correctamente"
-      });
-    }
-  );
-});
+    );
+
+  }
+);
 
 
 // ==========================================
 // LOGIN
 // ==========================================
 
-app.post("/login", async (req, res) => {
+app.post(
+  "/login",
+  async (req, res) => {
 
-  const {
-    usuario,
-    password
-  } = req.body;
+    const {
+      usuario,
+      password
+    } = req.body;
 
-  const sql = `
-    SELECT *
-    FROM usuarios
-    WHERE usuario = ?
-  `;
 
-  db.query(
-    sql,
-    [usuario],
-    async (err, result) => {
+    const sql = `
 
-      if (err) {
+      SELECT *
 
-        console.log(err);
+      FROM usuarios
 
-        return res.status(500).json({
-          mensaje: "Error servidor"
-        });
-      }
+      WHERE usuario = ?
 
-      if (result.length === 0) {
+    `;
 
-        return res.status(401).json({
-          mensaje: "Usuario o contraseña incorrectos"
-        });
-      }
 
-      const passwordCorrecta =
-        await bcrypt.compare(
-          password,
-          result[0].password
+    db.query(
+
+      sql,
+
+      [usuario],
+
+      async (
+        err,
+        result
+      ) => {
+
+        if (err) {
+
+          console.log(err);
+
+          return res
+            .status(500)
+            .json({
+
+              mensaje:
+                "Error servidor"
+
+            });
+
+        }
+
+
+        if (
+          result.length === 0
+        ) {
+
+          return res
+            .status(401)
+            .json({
+
+              mensaje:
+                "Usuario o contraseña incorrectos"
+
+            });
+
+        }
+
+
+        const passwordCorrecta =
+          await bcrypt.compare(
+
+            password,
+
+            result[0].password
+
+          );
+
+
+        console.log(
+          "Usuario:",
+          usuario
         );
 
-      console.log(
-        "Usuario:",
-        usuario
-      );
 
-      console.log(
-        "¿Coincide?:",
-        passwordCorrecta
-      );
+        console.log(
+          "¿Coincide?:",
+          passwordCorrecta
+        );
 
-      if (!passwordCorrecta) {
 
-        return res.status(401).json({
+        if (
+          !passwordCorrecta
+        ) {
+
+          return res
+            .status(401)
+            .json({
+
+              mensaje:
+                "Usuario o contraseña incorrectos"
+
+            });
+
+        }
+
+
+        res.json({
+
           mensaje:
-            "Usuario o contraseña incorrectos"
+            "Login correcto",
+
+          usuario:
+            result[0]
+
         });
+
       }
 
-      res.json({
-        mensaje: "Login correcto",
-        usuario: result[0]
-      });
-    }
-  );
-});
+    );
+
+  }
+);
 
 
 // ==========================================
-// MENSAJES
+// ENVIAR MENSAJE
 // ==========================================
 
-app.post("/mensajes", (req, res) => {
+app.post(
+  "/mensajes",
+  (req, res) => {
 
-  const {
-    nombre_usuario,
-    mensaje
-  } = req.body;
-
-  const sql = `
-    INSERT INTO mensajes
-    (nombre_usuario, mensaje)
-    VALUES (?, ?)
-  `;
-
-  db.query(
-    sql,
-    [
+    const {
       nombre_usuario,
       mensaje
-    ],
-    (err) => {
+    } = req.body;
 
-      if (err) {
 
-        console.log(err);
+    const sql = `
 
-        return res.status(500).json({
-          mensaje: "Error al enviar mensaje"
+      INSERT INTO mensajes
+      (
+        nombre_usuario,
+        mensaje
+      )
+
+      VALUES (?, ?)
+
+    `;
+
+
+    db.query(
+
+      sql,
+
+      [
+        nombre_usuario,
+        mensaje
+      ],
+
+      (err) => {
+
+        if (err) {
+
+          console.log(err);
+
+          return res
+            .status(500)
+            .json({
+
+              mensaje:
+                "Error al enviar mensaje"
+
+            });
+
+        }
+
+
+        res.json({
+
+          mensaje:
+            "Mensaje enviado correctamente"
+
         });
+
       }
 
-      res.json({
-        mensaje:
-          "Mensaje enviado correctamente"
-      });
-    }
-  );
-});
+    );
+
+  }
+);
 
 
 // ==========================================
 // OBTENER MENSAJES
 // ==========================================
 
-app.get("/mensajes", (req, res) => {
+app.get(
+  "/mensajes",
+  (req, res) => {
 
-  const sql = `
-    SELECT *
-    FROM mensajes
-    ORDER BY fecha_envio DESC
-  `;
+    const sql = `
 
-  db.query(
-    sql,
-    (err, result) => {
+      SELECT *
 
-      if (err) {
+      FROM mensajes
 
-        console.log(err);
+      ORDER BY fecha_envio DESC
 
-        return res.status(500).json({
-          mensaje:
-            "Error al obtener mensajes"
-        });
+    `;
+
+
+    db.query(
+      sql,
+      (
+        err,
+        result
+      ) => {
+
+        if (err) {
+
+          console.log(err);
+
+          return res
+            .status(500)
+            .json({
+
+              mensaje:
+                "Error al obtener mensajes"
+
+            });
+
+        }
+
+
+        res.json(
+          result
+        );
+
       }
+    );
 
-      res.json(result);
-    }
-  );
-});
+  }
+);
 
 
 // ==========================================
@@ -356,37 +567,62 @@ app.get(
       nombreUsuario
     } = req.params;
 
+
     const sql = `
+
       SELECT *
+
       FROM mensajes
+
       WHERE nombre_usuario = ?
+
       ORDER BY fecha_envio DESC
+
     `;
 
+
     db.query(
+
       sql,
+
       [nombreUsuario],
-      (err, result) => {
+
+      (
+        err,
+        result
+      ) => {
 
         if (err) {
 
           console.error(err);
 
-          return res.status(500).json({
-            mensaje:
-              "Error al obtener mensajes del usuario"
-          });
+          return res
+            .status(500)
+            .json({
+
+              mensaje:
+                "Error al obtener mensajes del usuario"
+
+            });
+
         }
 
-        res.json(result);
+
+        res.json(
+          result
+        );
+
       }
+
     );
+
   }
 );
 
 
 // ==========================================
 // RESPONDER MENSAJE
+// + NOTIFICACIÓN AL RELOJ
 // ==========================================
 
 app.put(
@@ -397,35 +633,55 @@ app.put(
       id
     } = req.params;
 
+
     const {
       respuesta
     } = req.body;
+
 
     if (
       !respuesta ||
       respuesta.trim() === ""
     ) {
 
-      return res.status(400).json({
-        mensaje:
-          "La respuesta no puede estar vacía"
-      });
+      return res
+        .status(400)
+        .json({
+
+          mensaje:
+            "La respuesta no puede estar vacía"
+
+        });
+
     }
 
+
     const sql = `
+
       UPDATE mensajes
-      SET respuesta = ?,
-          estado = 'respondido'
+
+      SET
+        respuesta = ?,
+        estado = 'respondido'
+
       WHERE id = ?
+
     `;
 
+
     db.query(
+
       sql,
+
       [
         respuesta.trim(),
         id
       ],
-      (err, resultado) => {
+
+      (
+        err,
+        resultado
+      ) => {
 
         if (err) {
 
@@ -434,28 +690,65 @@ app.put(
             err
           );
 
-          return res.status(500).json({
-            mensaje:
-              "Error al responder el mensaje"
-          });
+
+          return res
+            .status(500)
+            .json({
+
+              mensaje:
+                "Error al responder el mensaje"
+
+            });
+
         }
+
 
         if (
           resultado.affectedRows === 0
         ) {
 
-          return res.status(404).json({
-            mensaje:
-              "Mensaje no encontrado"
-          });
+          return res
+            .status(404)
+            .json({
+
+              mensaje:
+                "Mensaje no encontrado"
+
+            });
+
         }
 
+
+        // =====================================
+        // NUEVA NOTIFICACIÓN:
+        // RESPUESTA DEL ADMIN
+        // =====================================
+
+        crearNotificacion({
+
+          titulo:
+            "Respuesta de XOL",
+
+          mensaje:
+            respuesta.trim(),
+
+          tipo:
+            "respuesta_mensaje"
+
+        });
+
+
         res.json({
+
           mensaje:
             "Respuesta enviada correctamente"
+
         });
+
       }
+
     );
+
   }
 );
 
@@ -464,36 +757,57 @@ app.put(
 // USUARIOS
 // ==========================================
 
-app.get("/usuarios", (req, res) => {
+app.get(
+  "/usuarios",
+  (req, res) => {
 
-  const sql = `
-    SELECT
-      id,
-      nombre,
-      correo,
-      usuario,
-      rol
-    FROM usuarios
-  `;
+    const sql = `
 
-  db.query(
-    sql,
-    (err, result) => {
+      SELECT
 
-      if (err) {
+        id,
+        nombre,
+        correo,
+        usuario,
+        rol
 
-        console.log(err);
+      FROM usuarios
 
-        return res.status(500).json({
-          mensaje:
-            "Error al obtener usuarios"
-        });
+    `;
+
+
+    db.query(
+      sql,
+      (
+        err,
+        result
+      ) => {
+
+        if (err) {
+
+          console.log(err);
+
+          return res
+            .status(500)
+            .json({
+
+              mensaje:
+                "Error al obtener usuarios"
+
+            });
+
+        }
+
+
+        res.json(
+          result
+        );
+
       }
+    );
 
-      res.json(result);
-    }
-  );
-});
+  }
+);
 
 
 // ==========================================
@@ -508,32 +822,51 @@ app.delete(
       id
     } = req.params;
 
+
     const sql = `
+
       DELETE FROM usuarios
+
       WHERE id = ?
+
     `;
 
+
     db.query(
+
       sql,
+
       [id],
+
       (err) => {
 
         if (err) {
 
           console.log(err);
 
-          return res.status(500).json({
-            mensaje:
-              "Error al eliminar"
-          });
+          return res
+            .status(500)
+            .json({
+
+              mensaje:
+                "Error al eliminar"
+
+            });
+
         }
 
+
         res.json({
+
           mensaje:
             "Usuario eliminado"
+
         });
+
       }
+
     );
+
   }
 );
 
@@ -547,29 +880,48 @@ app.get(
   (req, res) => {
 
     const sql = `
+
       SELECT *
+
       FROM productos
+
       WHERE activo = 1
+
       ORDER BY id DESC
+
     `;
+
 
     db.query(
       sql,
-      (err, result) => {
+      (
+        err,
+        result
+      ) => {
 
         if (err) {
 
           console.log(err);
 
-          return res.status(500).json({
-            mensaje:
-              "Error al obtener productos"
-          });
+          return res
+            .status(500)
+            .json({
+
+              mensaje:
+                "Error al obtener productos"
+
+            });
+
         }
 
-        res.json(result);
+
+        res.json(
+          result
+        );
+
       }
     );
+
   }
 );
 
@@ -592,7 +944,9 @@ app.post(
       categoria
     } = req.body;
 
+
     const sql = `
+
       INSERT INTO productos
       (
         nombre,
@@ -602,11 +956,17 @@ app.post(
         imagen,
         categoria
       )
-      VALUES (?, ?, ?, ?, ?, ?)
+
+      VALUES
+      (?, ?, ?, ?, ?, ?)
+
     `;
 
+
     db.query(
+
       sql,
+
       [
         nombre,
         descripcion,
@@ -615,30 +975,48 @@ app.post(
         imagen,
         categoria
       ],
-      (err, result) => {
+
+      (
+        err,
+        result
+      ) => {
 
         if (err) {
 
           console.log(err);
 
-          return res.status(500).json({
-            mensaje:
-              "Error al guardar producto"
-          });
+          return res
+            .status(500)
+            .json({
+
+              mensaje:
+                "Error al guardar producto"
+
+            });
+
         }
 
-        // ==============================
-        // CREAR NOTIFICACIÓN PARA ANDROID
-        // ==============================
+
+        // ==========================================
+        // NOTIFICACIÓN PRODUCTO NUEVO
+        // ==========================================
 
         crearNotificacion({
-  titulo: "Nuevo producto en XOL",
-  mensaje: `${nombre} ha sido agregado a la tienda`,
-  productoId: result.insertId,
-  tipo: "producto_nuevo"
-});
 
-        
+          titulo:
+            "Nuevo producto en XOL",
+
+          mensaje:
+            `${nombre} ha sido agregado a la tienda`,
+
+          productoId:
+            result.insertId,
+
+          tipo:
+            "producto_nuevo"
+
+        });
+
 
         res.json({
 
@@ -647,175 +1025,286 @@ app.post(
 
           notificacion:
             ultimaNotificacion
+
         });
+
       }
+
     );
+
   }
 );
 
 
 // ==========================================
 // ACTUALIZAR PRODUCTO
+// + STOCK BAJO
 // ==========================================
 
-app.put("/productos/:id", (req, res) => {
+app.put(
+  "/productos/:id",
+  (req, res) => {
 
-  const { id } = req.params;
+    const {
+      id
+    } = req.params;
 
-  const {
-    nombre,
-    descripcion,
-    precio,
-    stock,
-    imagen,
-    categoria
-  } = req.body;
 
-  const sql = `
-    UPDATE productos
-    SET
-      nombre=?,
-      descripcion=?,
-      precio=?,
-      stock=?,
-      imagen=?,
-      categoria=?
-    WHERE id=?
-  `;
-
-  db.query(
-    sql,
-    [
+    const {
       nombre,
       descripcion,
       precio,
       stock,
       imagen,
-      categoria,
-      id
-    ],
-    (err) => {
+      categoria
+    } = req.body;
 
-      if (err) {
 
-        console.log(err);
+    const sql = `
 
-        return res.status(500).json({
-          mensaje: "Error al actualizar"
+      UPDATE productos
+
+      SET
+
+        nombre = ?,
+        descripcion = ?,
+        precio = ?,
+        stock = ?,
+        imagen = ?,
+        categoria = ?
+
+      WHERE id = ?
+
+    `;
+
+
+    db.query(
+
+      sql,
+
+      [
+        nombre,
+        descripcion,
+        precio,
+        stock,
+        imagen,
+        categoria,
+        id
+      ],
+
+      (err) => {
+
+        if (err) {
+
+          console.log(err);
+
+          return res
+            .status(500)
+            .json({
+
+              mensaje:
+                "Error al actualizar"
+
+            });
+
+        }
+
+
+        // ==========================================
+        // NOTIFICACIÓN DE STOCK BAJO
+        // ==========================================
+
+        const stockNumero =
+          Number(stock);
+
+
+        if (
+          stockNumero >= 0 &&
+          stockNumero <= 5
+        ) {
+
+          crearNotificacion({
+
+            titulo:
+              "Stock bajo en XOL",
+
+            mensaje:
+              `${nombre} tiene solamente ${stockNumero} piezas disponibles`,
+
+            productoId:
+              id,
+
+            tipo:
+              "stock_bajo"
+
+          });
+
+        }
+
+
+        res.json({
+
+          mensaje:
+            "Producto actualizado"
+
         });
 
       }
 
-      // ================================
-      // NOTIFICACIÓN DE STOCK BAJO
-      // ================================
+    );
 
-      const stockNumero = Number(stock);
-
-if (stockNumero >= 0 && stockNumero <= 5) {
-
-  crearNotificacion({
-    titulo: "Stock bajo en XOL",
-    mensaje: `${nombre} tiene solamente ${stockNumero} piezas disponibles`,
-    productoId: id,
-    tipo: "stock_bajo"
-  });
-
-}
-      
-
-      res.json({
-        mensaje: "Producto actualizado"
-      });
-
-    }
-  );
-
-});
+  }
+);
 
 
 // ==========================================
 // ELIMINAR PRODUCTO
 // ==========================================
 
-app.delete("/productos/:id", (req, res) => {
+app.delete(
+  "/productos/:id",
+  (req, res) => {
 
-  const { id } = req.params;
+    const {
+      id
+    } = req.params;
 
-  // Primero obtenemos el producto para conocer su nombre
-  const buscarSql = `
-    SELECT nombre
-    FROM productos
-    WHERE id = ?
-  `;
 
-  db.query(
-    buscarSql,
-    [id],
-    (err, resultados) => {
+    // Primero obtenemos el producto
+    // para conocer su nombre.
 
-      if (err) {
+    const buscarSql = `
 
-        console.log(err);
+      SELECT nombre
 
-        return res.status(500).json({
-          mensaje: "Error al buscar producto"
-        });
+      FROM productos
 
-      }
+      WHERE id = ?
 
-      if (resultados.length === 0) {
+    `;
 
-        return res.status(404).json({
-          mensaje: "Producto no encontrado"
-        });
 
-      }
+    db.query(
 
-      const nombreProducto = resultados[0].nombre;
+      buscarSql,
 
-      const eliminarSql = `
-        UPDATE productos
-        SET activo = 0
-        WHERE id = ?
-      `;
+      [id],
 
-      db.query(
-        eliminarSql,
-        [id],
-        (err) => {
+      (
+        err,
+        resultados
+      ) => {
 
-          if (err) {
+        if (err) {
 
-            console.log(err);
+          console.log(err);
 
-            return res.status(500).json({
-              mensaje: "Error al eliminar"
+          return res
+            .status(500)
+            .json({
+
+              mensaje:
+                "Error al buscar producto"
+
+            });
+
+        }
+
+
+        if (
+          resultados.length === 0
+        ) {
+
+          return res
+            .status(404)
+            .json({
+
+              mensaje:
+                "Producto no encontrado"
+
+            });
+
+        }
+
+
+        const nombreProducto =
+          resultados[0].nombre;
+
+
+        const eliminarSql = `
+
+          UPDATE productos
+
+          SET activo = 0
+
+          WHERE id = ?
+
+        `;
+
+
+        db.query(
+
+          eliminarSql,
+
+          [id],
+
+          (err) => {
+
+            if (err) {
+
+              console.log(err);
+
+              return res
+                .status(500)
+                .json({
+
+                  mensaje:
+                    "Error al eliminar"
+
+                });
+
+            }
+
+
+            // ======================================
+            // NOTIFICACIÓN PRODUCTO ELIMINADO
+            // ======================================
+
+            crearNotificacion({
+
+              titulo:
+                "Producto eliminado de XOL",
+
+              mensaje:
+                `${nombreProducto} ha sido eliminado de la tienda`,
+
+              productoId:
+                id,
+
+              tipo:
+                "producto_eliminado"
+
+            });
+
+
+            res.json({
+
+              mensaje:
+                "Producto eliminado"
+
             });
 
           }
 
-          // ================================
-          // NOTIFICACIÓN PRODUCTO ELIMINADO
-          // ================================
+        );
 
-          crearNotificacion({
-  titulo: "Producto eliminado de XOL",
-  mensaje: `${nombreProducto} ha sido eliminado de la tienda`,
-  productoId: id,
-  tipo: "producto_eliminado"
-});
-          res.json({
-            mensaje: "Producto eliminado"
-          });
+      }
 
-        }
-      );
+    );
 
-    }
-  );
+  }
+);
 
-});
 
 // ==========================================
 // CAMBIAR ROL
@@ -829,42 +1318,69 @@ app.put(
       id
     } = req.params;
 
+
     const {
       rol
     } = req.body;
 
+
     const sql = `
+
       UPDATE usuarios
+
       SET rol = ?
+
       WHERE id = ?
+
     `;
 
+
     db.query(
+
       sql,
+
       [
         rol,
         id
       ],
-      (err, result) => {
 
-        console.log(result);
+      (
+        err,
+        result
+      ) => {
+
+        console.log(
+          result
+        );
+
 
         if (err) {
 
           console.log(err);
 
-          return res.status(500).json({
-            mensaje:
-              "Error al actualizar el rol"
-          });
+          return res
+            .status(500)
+            .json({
+
+              mensaje:
+                "Error al actualizar el rol"
+
+            });
+
         }
 
+
         res.json({
+
           mensaje:
             "Rol actualizado correctamente"
+
         });
+
       }
+
     );
+
   }
 );
 
@@ -874,84 +1390,162 @@ app.put(
 // POST /confirmaciones
 // =====================================================
 
-app.post("/confirmaciones", (req, res) => {
+app.post(
+  "/confirmaciones",
+  (req, res) => {
 
     const {
+
+      notificacion_id,
+      titulo,
+      estado,
+      dispositivo
+
+    } = req.body;
+
+
+    // Validar campos
+
+    if (
+      !notificacion_id ||
+      !titulo ||
+      !estado ||
+      !dispositivo
+    ) {
+
+      return res
+        .status(400)
+        .json({
+
+          ok:
+            false,
+
+          mensaje:
+            "Faltan datos obligatorios"
+
+        });
+
+    }
+
+
+    const sql = `
+
+      INSERT INTO confirmaciones_notificacion
+
+      (
         notificacion_id,
         titulo,
         estado,
         dispositivo
-    } = req.body;
+      )
 
-    // Validar campos
-    if (
-        !notificacion_id ||
-        !titulo ||
-        !estado ||
-        !dispositivo
-    ) {
-        return res.status(400).json({
-            ok: false,
-            mensaje: "Faltan datos obligatorios"
-        });
-    }
+      VALUES
+      (?, ?, ?, ?)
 
-    const sql = `
-        INSERT INTO confirmaciones_notificacion
-        (notificacion_id, titulo, estado, dispositivo)
-        VALUES (?, ?, ?, ?)
     `;
 
+
     db.query(
-        sql,
-        [
+
+      sql,
+
+      [
+        notificacion_id,
+        titulo,
+        estado,
+        dispositivo
+      ],
+
+      (
+        err,
+        resultado
+      ) => {
+
+        if (err) {
+
+          console.log(
+
+            "[ERROR CONFIRMACION]",
+
+            err
+
+          );
+
+
+          // Evitar duplicados
+
+          if (
+            err.code ===
+            "ER_DUP_ENTRY"
+          ) {
+
+            return res
+              .status(409)
+              .json({
+
+                ok:
+                  false,
+
+                mensaje:
+                  "Esta notificación ya fue confirmada"
+
+              });
+
+          }
+
+
+          return res
+            .status(500)
+            .json({
+
+              ok:
+                false,
+
+              mensaje:
+                "Error al guardar confirmación"
+
+            });
+
+        }
+
+
+        console.log(
+
+          "[CONFIRMACION RECIBIDA]",
+
+          {
+
             notificacion_id,
             titulo,
             estado,
             dispositivo
-        ],
-        (err, resultado) => {
 
-            if (err) {
+          }
 
-                console.log(
-                    "[ERROR CONFIRMACION]",
-                    err
-                );
+        );
 
-                // Evitar duplicados
-                if (err.code === "ER_DUP_ENTRY") {
 
-                    return res.status(409).json({
-                        ok: false,
-                        mensaje: "Esta notificación ya fue confirmada"
-                    });
-                }
+        res
+          .status(201)
+          .json({
 
-                return res.status(500).json({
-                    ok: false,
-                    mensaje: "Error al guardar confirmación"
-                });
-            }
+            ok:
+              true,
 
-            console.log(
-                "[CONFIRMACION RECIBIDA]",
-                {
-                    notificacion_id,
-                    titulo,
-                    estado,
-                    dispositivo
-                }
-            );
+            mensaje:
+              "Confirmación guardada correctamente",
 
-            res.status(201).json({
-                ok: true,
-                mensaje: "Confirmación guardada correctamente",
-                id: resultado.insertId
-            });
-        }
+            id:
+              resultado.insertId
+
+          });
+
+      }
+
     );
-});
+
+  }
+);
 
 
 // =====================================================
@@ -959,45 +1553,82 @@ app.post("/confirmaciones", (req, res) => {
 // GET /confirmaciones
 // =====================================================
 
-app.get("/confirmaciones", (req, res) => {
+app.get(
+  "/confirmaciones",
+  (req, res) => {
 
     const sql = `
-        SELECT
-            id,
-            notificacion_id,
-            titulo,
-            estado,
-            dispositivo,
-            fecha
-        FROM confirmaciones_notificacion
-        ORDER BY id DESC
+
+      SELECT
+
+        id,
+        notificacion_id,
+        titulo,
+        estado,
+        dispositivo,
+        fecha
+
+      FROM confirmaciones_notificacion
+
+      ORDER BY id DESC
+
     `;
 
+
     db.query(
-        sql,
-        (err, resultados) => {
 
-            if (err) {
+      sql,
 
-                console.log(
-                    "[ERROR CONSULTA CONFIRMACIONES]",
-                    err
-                );
+      (
+        err,
+        resultados
+      ) => {
 
-                return res.status(500).json({
-                    ok: false,
-                    mensaje: "Error al consultar confirmaciones"
-                });
-            }
+        if (err) {
 
-            res.json({
-                ok: true,
-                total: resultados.length,
-                confirmaciones: resultados
+          console.log(
+
+            "[ERROR CONSULTA CONFIRMACIONES]",
+
+            err
+
+          );
+
+
+          return res
+            .status(500)
+            .json({
+
+              ok:
+                false,
+
+              mensaje:
+                "Error al consultar confirmaciones"
+
             });
+
         }
+
+
+        res.json({
+
+          ok:
+            true,
+
+          total:
+            resultados.length,
+
+          confirmaciones:
+            resultados
+
+        });
+
+      }
+
     );
-});
+
+  }
+);
 
 
 // ==========================================
@@ -1005,15 +1636,24 @@ app.get("/confirmaciones", (req, res) => {
 // ==========================================
 
 const PORT =
-  process.env.PORT || 3001;
+  process.env.PORT ||
+  3001;
+
 
 app.listen(
+
   PORT,
+
   "0.0.0.0",
+
   () => {
 
     console.log(
+
       `Servidor XOL iniciado en puerto ${PORT}`
+
     );
+
   }
+
 );
