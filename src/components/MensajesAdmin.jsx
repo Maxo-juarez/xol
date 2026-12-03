@@ -3,6 +3,9 @@ import { useEffect, useState } from "react";
 
 function MensajesAdmin() {
 
+  const token =
+  localStorage.getItem("token");
+
   const [mensajes, setMensajes] = useState([]);
   const [respuesta, setRespuesta] = useState({});
   const [cargando, setCargando] = useState(false);
@@ -12,9 +15,13 @@ function MensajesAdmin() {
     try {
 
       const response = await fetch(
-        "https://xol-api-tul9.onrender.com/mensajes"
-      );
-
+  "https://xol-api-tul9.onrender.com/mensajes",
+  {
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  }
+);
       const data = await response.json();
 
       setMensajes(data);
@@ -47,19 +54,20 @@ function MensajesAdmin() {
     try {
 
       const response = await fetch(
-        `https://xol-api-tul9.onrender.com/mensajes/${id}/responder`,
-        {
-          method: "PUT",
+  `https://xol-api-tul9.onrender.com/mensajes/${id}/responder`,
+  {
+    method: "PUT",
 
-          headers: {
-            "Content-Type": "application/json"
-          },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`
+    },
 
-          body: JSON.stringify({
-            respuesta: texto
-          })
-        }
-      );
+    body: JSON.stringify({
+      respuesta: texto
+    })
+  }
+);
 
       const data = await response.json();
 
