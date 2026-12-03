@@ -11,12 +11,15 @@ function AdminDashboard() {
 
   const navigate = useNavigate();
 
+  const token =
+  localStorage.getItem("token");
+
 const cerrarSesion = () => {
 
-    localStorage.removeItem("usuario");
-    // también serviría localStorage.clear();
+  localStorage.removeItem("usuario");
+  localStorage.removeItem("token");
 
-    navigate("/");
+  navigate("/");
 
 };
 
@@ -37,8 +40,13 @@ const cerrarSesion = () => {
     try {
 
       const respuesta = await fetch(
-        "https://xol-api-tul9.onrender.com/usuarios"
-      );
+  "https://xol-api-tul9.onrender.com/usuarios",
+  {
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  }
+);
 
       const data = await respuesta.json();
       setUsuarios(data);
@@ -56,8 +64,13 @@ const cerrarSesion = () => {
   try {
 
     const respuesta = await fetch(
-      "https://xol-api-tul9.onrender.com/mensajes"
-    );
+  "https://xol-api-tul9.onrender.com/mensajes",
+  {
+    headers: {
+      Authorization: `Bearer ${token}`
+    }
+  }
+);
 
     const data = await respuesta.json();
 
@@ -73,49 +86,54 @@ const cerrarSesion = () => {
 
   const eliminarUsuario = async (id) => {
 
-    const confirmar = window.confirm(
-      "¿Eliminar usuario?"
+  const confirmar = window.confirm(
+    "¿Eliminar usuario?"
+  );
+
+  if (!confirmar) return;
+
+  try {
+
+    const respuesta = await fetch(
+      `https://xol-api-tul9.onrender.com/usuarios/${id}`,
+      {
+        method: "DELETE",
+
+        headers: {
+          Authorization: `Bearer ${token}`
+        }
+      }
     );
 
-    if (!confirmar) return;
+    cargarUsuarios();
 
-    try {
+  } catch (error) {
 
-      await fetch(
-        `https://xol-api-tul9.onrender.com
-/usuarios/${id}`,
-        {
-          method: "DELETE"
-        }
-      );
+    console.log(error);
 
-      cargarUsuarios();
+  }
 
-    } catch (error) {
-
-      console.log(error);
-
-    }
-
-  };
+};
 
   const cambiarRol = async (id, nuevoRol) => {
 
   try {
 
     const respuesta = await fetch(
-      `https://xol-api-tul9.onrender.com
-/usuarios/${id}/rol`,
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          rol: nuevoRol
-        })
-      }
-    );
+  `https://xol-api-tul9.onrender.com/usuarios/${id}/rol`,
+  {
+    method: "PUT",
+
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`
+    },
+
+    body: JSON.stringify({
+      rol: nuevoRol
+    })
+  }
+);
 
     const data = await respuesta.json();
 

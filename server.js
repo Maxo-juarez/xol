@@ -2,10 +2,125 @@ import express from "express";
 import mysql from "mysql2";
 import cors from "cors";
 import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
 import process from "node:process";
+
 
 const app = express();
 
+// ==========================================
+// CONFIGURACIÓN JWT
+// ==========================================
+
+const JWT_SECRET = process.env.JWT_SECRET;
+
+if (!JWT_SECRET) {
+  console.error("ERROR: JWT_SECRET no está configurado.");
+  process.exit(1);
+}
+
+
+// ==========================================
+// GENERAR TOKEN JWT
+// ==========================================
+
+const generarToken = (usuario) => {
+
+  return jwt.sign(
+    {
+      id: usuario.id,
+      usuario: usuario.usuario,
+      rol: usuario.rol
+    },
+    JWT_SECRET,
+    {
+      expiresIn: "2h"
+    }
+  );
+
+};
+
+
+// ==========================================
+// VERIFICAR TOKEN JWT
+// ==========================================
+
+const autenticarToken = (req, res, next) => {
+
+  const authorization =
+    req.headers.authorization;
+
+  if (
+    !authorization ||
+    !authorization.startsWith("Bearer ")
+  ) {
+
+    return res.status(401).json({
+      mensaje: "Token requerido"
+    });
+
+  }
+
+  const token =
+    authorization.substring(7);
+
+  try {
+
+    const datos =
+      jwt.verify(
+        token,
+        JWT_SECRET
+      );
+
+    req.auth = datos;
+
+    next();
+
+  } catch (error) {
+
+    if (
+      error.name ===
+      "TokenExpiredError"
+    ) {
+
+      return res.status(403).json({
+        mensaje: "Token expirado"
+      });
+
+    }
+
+    return res.status(403).json({
+      mensaje: "Token inválido"
+    });
+
+  }
+
+};
+
+
+// ==========================================
+// AUTORIZAR ROLES
+// ==========================================
+
+const permitirRoles =
+  (...roles) =>
+  (req, res, next) => {
+
+    if (
+      !req.auth ||
+      !roles.includes(req.auth.rol)
+    ) {
+
+      return res.status(403).json({
+        mensaje:
+          "No tienes permisos para realizar esta operación"
+      });
+
+    }
+
+    next();
+
+  };
 
 // ==========================================
 // ÚLTIMA NOTIFICACIÓN DE XOL
@@ -18,6 +133,7 @@ let ultimaNotificacion = null;
 // CREAR NOTIFICACIÓN
 // ==========================================
 
+
 const crearNotificacion = ({
   titulo,
   mensaje,
@@ -25,8 +141,11 @@ const crearNotificacion = ({
   tipo = "general"
 }) => {
 
+  const notificacionId =
+    Date.now().toString();
+
   ultimaNotificacion = {
-    id: Date.now().toString(),
+    id: notificacionId,
     titulo,
     mensaje,
     productoId,
@@ -39,9 +158,48 @@ const crearNotificacion = ({
     ultimaNotificacion
   );
 
+  const sql = `
+    INSERT INTO notificaciones
+    (
+      notificacion_id,
+      titulo,
+      mensaje,
+      producto_id,
+      tipo
+    )
+    VALUES (?, ?, ?, ?, ?)
+  `;
+
+  db.query(
+    sql,
+    [
+      notificacionId,
+      titulo,
+      mensaje,
+      productoId,
+      tipo
+    ],
+    (error) => {
+
+      if (error) {
+
+        console.error(
+          "[ERROR GUARDANDO NOTIFICACION]",
+          error
+        );
+
+        return;
+      }
+
+      console.log(
+        "[NOTIFICACION GUARDADA EN MYSQL]"
+      );
+
+    }
+  );
+
   return ultimaNotificacion;
 };
-
 
 // ==========================================
 // MIDDLEWARES
@@ -173,6 +331,42 @@ db.connect((err) => {
 
 });
 
+// ==========================================
+// PREPARAR TABLA DE NOTIFICACIONES
+// ==========================================
+
+const sqlNotificaciones = `
+  CREATE TABLE IF NOT EXISTS notificaciones (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    notificacion_id VARCHAR(50) NOT NULL UNIQUE,
+    titulo VARCHAR(255) NOT NULL,
+    mensaje TEXT NOT NULL,
+    producto_id INT NULL,
+    tipo VARCHAR(50) NOT NULL,
+    fecha TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  )
+`;
+
+db.query(
+  sqlNotificaciones,
+  (error) => {
+
+    if (error) {
+
+      console.error(
+        "[ERROR TABLA NOTIFICACIONES]",
+        error
+      );
+
+      return;
+    }
+
+    console.log(
+      "Tabla notificaciones lista"
+    );
+  }
+);
+
 
 // ==========================================
 // INICIO
@@ -195,35 +389,83 @@ app.get(
   "/notificaciones/ultima",
   (req, res) => {
 
-    // Evita respuestas almacenadas
-    // en caché.
     res.set(
       "Cache-Control",
       "no-store"
     );
 
+    const sql = `
+      SELECT
+        notificacion_id,
+        titulo,
+        mensaje,
+        producto_id,
+        tipo,
+        fecha
+      FROM notificaciones
+      ORDER BY id DESC
+      LIMIT 1
+    `;
 
-    if (!ultimaNotificacion) {
+    db.query(
+      sql,
+      (error, resultados) => {
 
-      return res.json({
-        hayNotificacion: false
-      });
+        if (error) {
 
-    }
+          console.error(
+            "[ERROR CONSULTANDO ULTIMA NOTIFICACION]",
+            error
+          );
 
+          return res.status(500).json({
+            hayNotificacion: false,
+            mensaje:
+              "Error al consultar la última notificación"
+          });
+        }
 
-    res.json({
+        if (
+          resultados.length === 0
+        ) {
 
-      hayNotificacion: true,
+          return res.json({
+            hayNotificacion: false
+          });
+        }
 
-      notificacion:
-        ultimaNotificacion
+        const ultima =
+          resultados[0];
 
-    });
+        res.json({
+          hayNotificacion: true,
+
+          notificacion: {
+            id:
+              ultima.notificacion_id,
+
+            titulo:
+              ultima.titulo,
+
+            mensaje:
+              ultima.mensaje,
+
+            productoId:
+              ultima.producto_id,
+
+            tipo:
+              ultima.tipo,
+
+            fecha:
+              ultima.fecha
+          }
+        });
+
+      }
+    );
 
   }
 );
-
 
 // ==========================================
 // REGISTRO
@@ -415,15 +657,43 @@ app.post(
         }
 
 
-        res.json({
+        const usuarioSeguro = {
 
-          mensaje:
-            "Login correcto",
+  id:
+    result[0].id,
 
-          usuario:
-            result[0]
+  nombre:
+    result[0].nombre,
 
-        });
+  correo:
+    result[0].correo,
+
+  usuario:
+    result[0].usuario,
+
+  rol:
+    result[0].rol
+
+};
+
+
+const token =
+  generarToken(
+    usuarioSeguro
+  );
+
+
+res.json({
+
+  mensaje:
+    "Login correcto",
+
+  token,
+
+  usuario:
+    usuarioSeguro
+
+});
 
       }
 
@@ -437,8 +707,10 @@ app.post(
 // ENVIAR MENSAJE
 // ==========================================
 
-app.post(
+app.get(
   "/mensajes",
+  autenticarToken,
+  permitirRoles("admin", "editor"),
   (req, res) => {
 
     const {
@@ -627,6 +899,8 @@ app.get(
 
 app.put(
   "/mensajes/:id/responder",
+  autenticarToken,
+  permitirRoles("admin", "editor"),
   (req, res) => {
 
     const {
@@ -759,6 +1033,8 @@ app.put(
 
 app.get(
   "/usuarios",
+  autenticarToken,
+  permitirRoles("admin"),
   (req, res) => {
 
     const sql = `
@@ -816,6 +1092,8 @@ app.get(
 
 app.delete(
   "/usuarios/:id",
+  autenticarToken,
+  permitirRoles("admin"),
   (req, res) => {
 
     const {
@@ -933,6 +1211,8 @@ app.get(
 
 app.post(
   "/productos",
+  autenticarToken,
+  permitirRoles("admin", "editor"),
   (req, res) => {
 
     const {
@@ -1043,6 +1323,8 @@ app.post(
 
 app.put(
   "/productos/:id",
+  autenticarToken,
+  permitirRoles("admin", "editor"),
   (req, res) => {
 
     const {
@@ -1163,6 +1445,8 @@ app.put(
 
 app.delete(
   "/productos/:id",
+  autenticarToken,
+  permitirRoles("admin", "editor"),
   (req, res) => {
 
     const {
@@ -1312,6 +1596,8 @@ app.delete(
 
 app.put(
   "/usuarios/:id/rol",
+  autenticarToken,
+  permitirRoles("admin"),
   (req, res) => {
 
     const {

@@ -55,8 +55,13 @@ function Login() {
       }
 
       localStorage.setItem(
-    "usuario",
-    JSON.stringify(data.usuario)
+  "token",
+  data.token
+);
+
+localStorage.setItem(
+  "usuario",
+  JSON.stringify(data.usuario)
 );
 
 if (

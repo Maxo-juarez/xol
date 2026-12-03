@@ -3,6 +3,9 @@ import "../styles/ProductosAdmin.css";
 
 function ProductosAdmin() {
 
+  const token =
+  localStorage.getItem("token");
+
   const [productos, setProductos] = useState([]);
   const [mostrarFormulario, setMostrarFormulario] = useState(false);
 
@@ -174,9 +177,10 @@ function ProductosAdmin() {
         {
           method: editando ? "PUT" : "POST",
 
-          headers: {
-            "Content-Type": "application/json"
-          },
+         headers: {
+  "Content-Type": "application/json",
+  Authorization: `Bearer ${token}`
+},
 
           body: JSON.stringify({
 
@@ -264,8 +268,12 @@ function ProductosAdmin() {
       const respuesta = await fetch(
         `https://xol-api-tul9.onrender.com/productos/${id}`,
         {
-          method: "DELETE"
-        }
+  method: "DELETE",
+
+  headers: {
+    Authorization: `Bearer ${token}`
+  }
+}
       );
 
       const data = await respuesta.json();
