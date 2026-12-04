@@ -707,67 +707,71 @@ res.json({
 // ENVIAR MENSAJE
 // ==========================================
 
-app.get(
+app.post(
   "/mensajes",
-  autenticarToken,
-  permitirRoles("admin", "editor"),
   (req, res) => {
 
     const {
       nombre_usuario,
       mensaje
-    } = req.body;
+    } = req.body || {};
 
+    if (
+      !nombre_usuario ||
+      !mensaje ||
+      mensaje.trim() === ""
+    ) {
+
+      return res
+        .status(400)
+        .json({
+          mensaje:
+            "Usuario y mensaje son requeridos"
+        });
+
+    }
 
     const sql = `
-
       INSERT INTO mensajes
       (
         nombre_usuario,
         mensaje
       )
-
       VALUES (?, ?)
-
     `;
 
-
     db.query(
-
       sql,
-
       [
         nombre_usuario,
-        mensaje
+        mensaje.trim()
       ],
+      (error, resultado) => {
 
-      (err) => {
+        if (error) {
 
-        if (err) {
-
-          console.log(err);
+          console.error(
+            "Error al enviar mensaje:",
+            error
+          );
 
           return res
             .status(500)
             .json({
-
               mensaje:
                 "Error al enviar mensaje"
-
             });
 
         }
 
-
         res.json({
-
           mensaje:
-            "Mensaje enviado correctamente"
-
+            "Mensaje enviado correctamente",
+          id:
+            resultado.insertId
         });
 
       }
-
     );
 
   }
@@ -780,52 +784,43 @@ app.get(
 
 app.get(
   "/mensajes",
+  autenticarToken,
+  permitirRoles("admin", "editor"),
   (req, res) => {
 
     const sql = `
-
       SELECT *
-
       FROM mensajes
-
       ORDER BY fecha_envio DESC
-
     `;
-
 
     db.query(
       sql,
-      (
-        err,
-        result
-      ) => {
+      (error, resultados) => {
 
-        if (err) {
+        if (error) {
 
-          console.log(err);
+          console.error(
+            "Error obteniendo mensajes:",
+            error
+          );
 
           return res
             .status(500)
             .json({
-
               mensaje:
                 "Error al obtener mensajes"
-
             });
 
         }
 
-
-        res.json(
-          result
-        );
+        res.json(resultados);
 
       }
     );
 
   }
 );
-
 
 // ==========================================
 // MENSAJES DE USUARIO
